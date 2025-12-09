@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Clock</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            text-align: center;
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            color: #4cc9f0;
+            text-shadow: 0 0 10px rgba(76, 201, 240, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            color: #b0b0b0;
+        }
+        
+        .clock-container {
+            background-color: rgba(0, 0, 0, 0.4);
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-bottom: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .clock {
+            font-size: 5rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: #f72585;
+            text-shadow: 0 0 15px rgba(247, 37, 133, 0.7);
+            margin-bottom: 10px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .date {
+            font-size: 1.8rem;
+            color: #4cc9f0;
+            margin-bottom: 30px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+        
+        button {
+            background-color: #4361ee;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:hover {
+            background-color: #3a56d4;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button.active {
+            background-color: #f72585;
+            box-shadow: 0 0 15px rgba(247, 37, 133, 0.5);
+        }
+        
+        .format-info {
+            font-size: 1.1rem;
+            color: #a0a0a0;
+            margin-top: 10px;
+        }
+        
+        .footer {
+            margin-top: 40px;
+            color: #888;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .clock {
+                font-size: 3.5rem;
+            }
+            
+            .date {
+                font-size: 1.5rem;
+            }
+            
+            button {
+                padding: 10px 20px;
+                font-size: 1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .clock {
+                font-size: 2.8rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            button {
+                width: 80%;
+            }
+        }
+        
+        .blink {
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Digital Clock</h1>
+        <p class="subtitle">Real-time clock with format switching</p>
+        
+        <div class="clock-container">
+            <div class="date" id="dateDisplay">Wednesday, January 1, 2025</div>
+            <div class="clock" id="clockDisplay">00:00:00</div>
+            <div class="format-info" id="formatInfo">24-hour format | Seconds enabled</div>
+        </div>
+        
+        <div class="controls">
+            <button id="toggleFormat">Switch to 12-hour</button>
+            <button id="toggleSeconds">Hide Seconds</button>
+            <button id="toggleBlink">Pulse Effect</button>
+        </div>
+        
+        <div class="footer">
+            <p>Created with HTML, CSS, and JavaScript | Time updates every second</p>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const clockDisplay = document.getElementById('clockDisplay');
+        const dateDisplay = document.getElementById('dateDisplay');
+        const formatInfo = document.getElementById('formatInfo');
+        const toggleFormatBtn = document.getElementById('toggleFormat');
+        const toggleSecondsBtn = document.getElementById('toggleSeconds');
+        const toggleBlinkBtn = document.getElementById('toggleBlink');
+        
+        // Clock state
+        let is24HourFormat = true;
+        let showSeconds = true;
+        let blinkEffect = false;
+        
+        // Days and months for date display
+        const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        
+        // Update clock function
+        function updateClock() {
+            const now = new Date();
+            
+            // Get time components
+            let hours = now.getHours();
+            let minutes = now.getMinutes();
+            let seconds = now.getSeconds();
+            
+            // Format hours for 12-hour format
+            let amPm = '';
+            if (!is24HourFormat) {
+                amPm = hours >= 12 ? ' PM' : ' AM';
+                hours = hours % 12;
+                hours = hours ? hours : 12; // Convert 0 to 12
+            }
+            
+            // Format time components to always have 2 digits
+            hours = hours < 10 ? '0' + hours : hours;
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            seconds = seconds < 10 ? '0' + seconds : seconds;
+            
+            // Create time string
+            let timeString = `${hours}:${minutes}`;
+            if (showSeconds) {
+                timeString += `:${seconds}`;
+            }
+            
+            // Add AM/PM for 12-hour format
+            if (!is24HourFormat) {
+                timeString += amPm;
+            }
+            
+            // Update clock display
+            clockDisplay.textContent = timeString;
+            
+            // Update date display
+            const day = days[now.getDay()];
+            const month = months[now.getMonth()];
+            const date = now.getDate();
+            const year = now.getFullYear();
+            dateDisplay.textContent = `${day}, ${month} ${date}, ${year}`;
+            
+            // Update format info
+            let infoText = `${is24HourFormat ? '24-hour' : '12-hour'} format`;
+            infoText += ` | ${showSeconds ? 'Seconds enabled' : 'Seconds hidden'}`;
+            if (blinkEffect) infoText += ' | Pulse effect active';
+            formatInfo.textContent = infoText;
+        }
+        
+        // Toggle time format
+        toggleFormatBtn.addEventListener('click', function() {
+            is24HourFormat = !is24HourFormat;
+            this.textContent = `Switch to ${is24HourFormat ? '12-hour' : '24-hour'}`;
+            this.classList.toggle('active');
+            updateClock();
+        });
+        
+        // Toggle seconds display
+        toggleSecondsBtn.addEventListener('click', function() {
+            showSeconds = !showSeconds;
+            this.textContent = `${showSeconds ? 'Hide' : 'Show'} Seconds`;
+            this.classList.toggle('active');
+            updateClock();
+        });
+        
+        // Toggle blink effect
+        toggleBlinkBtn.addEventListener('click', function() {
+            blinkEffect = !blinkEffect;
+            clockDisplay.classList.toggle('blink', blinkEffect);
+            this.textContent = `${blinkEffect ? 'Stop' : 'Start'} Pulse Effect`;
+            this.classList.toggle('active', blinkEffect);
+        });
+        
+        // Initialize clock and update every second
+        updateClock();
+        setInterval(updateClock, 1000);
+        
+        // Initial button states
+        toggleFormatBtn.classList.add('active');
+        toggleSecondsBtn.classList.add('active');
+    </script>
+</body>
+</html>
